@@ -1,0 +1,77 @@
+import random
+import time
+import matplotlib.pyplot as plt
+
+devices = ["Device_A", "Device_B", "Device_C"]
+
+rssi_values = []
+strong = moderate = weak = 0
+
+print("📡 Smart Interaction Analytics System Started...\n")
+
+# Create log file
+with open("log.txt", "w") as f:
+    f.write("Device,RSSI,Interaction\n")
+
+for i in range(10):
+    device = random.choice(devices)
+    rssi = random.randint(-90, -30)
+    rssi_values.append(rssi)
+
+    # Classification
+    if rssi > -60:
+        interaction = "Strong"
+        strong += 1
+    elif rssi > -75:
+        interaction = "Moderate"
+        moderate += 1
+    else:
+        interaction = "Weak"
+        weak += 1
+
+    # Live Status
+    print(f"📡 {device} | RSSI: {rssi} | {interaction}")
+    print(f"👉 Currently interacting with {device} → {interaction}")
+
+    # Alert
+    if interaction == "Strong":
+        print("⚠️ Close Contact Detected!")
+
+    # Save to file
+    with open("log.txt", "a") as f:
+        f.write(f"{device},{rssi},{interaction}\n")
+
+    print("-" * 40)
+    time.sleep(0.5)
+
+# Summary
+print("\n📊 Interaction Summary:")
+print("Strong:", strong)
+print("Moderate:", moderate)
+print("Weak:", weak)
+
+# 📈 Line Graph
+plt.figure()
+plt.plot(rssi_values, marker='o')
+plt.title("RSSI Signal Strength Over Time")
+plt.xlabel("Time")
+plt.ylabel("RSSI Value")
+plt.grid()
+plt.show()
+
+# 🥧 Pie Chart
+labels = ['Strong', 'Moderate', 'Weak']
+values = [strong, moderate, weak]
+
+plt.figure()
+plt.pie(values, labels=labels, autopct='%1.1f%%')
+plt.title("Interaction Distribution")
+plt.show()
+
+# 📊 Bar Graph
+plt.figure()
+plt.bar(['Strong', 'Moderate', 'Weak'], [strong, moderate, weak])
+plt.title("Interaction Count")
+plt.xlabel("Type")
+plt.ylabel("Count")
+plt.show()
