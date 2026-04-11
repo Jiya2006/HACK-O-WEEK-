@@ -1,0 +1,71 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+print("📊 Smart Sensor Data Analytics System Started...\n")
+
+# Step 1: Create Dataset
+data = pd.DataFrame({
+    "Temperature": [25, 30, None, 28, 100, 27],
+    "Humidity": [60, None, 55, 65, 58, 62],
+    "Pressure": [1012, 1010, 1008, 1013, 9999, 1011]
+})
+
+print("🔴 Original Data:\n", data)
+
+# Step 2: Missing Values Report
+print("\n📌 Missing Values Count:\n", data.isnull().sum())
+
+# Step 3: Handle Missing Values
+data_filled = data.fillna(data.mean(numeric_only=True))
+
+print("\n🟡 After Handling Missing Values:\n", data_filled)
+
+# Step 4: Outlier Detection (IQR)
+Q1 = data_filled.quantile(0.25)
+Q3 = data_filled.quantile(0.75)
+IQR = Q3 - Q1
+
+outliers = ((data_filled < (Q1 - 1.5 * IQR)) | (data_filled > (Q3 + 1.5 * IQR)))
+print("\n⚠️ Outliers Detected:\n", outliers.sum())
+
+# Step 5: Remove Outliers
+cleaned_data = data_filled[~outliers.any(axis=1)]
+
+print("\n🟢 Cleaned Data:\n", cleaned_data)
+
+# Step 6: Save Cleaned Data
+cleaned_data.to_csv("cleaned_data.csv", index=False)
+
+print("\n✅ Cleaned data saved as cleaned_data.csv")
+
+# Step 7: Data Summary
+print("\n📊 Data Summary:\n", cleaned_data.describe())
+
+# Step 8: Graph BEFORE Cleaning
+plt.figure()
+data.plot(title="Before Cleaning")
+plt.show()
+
+# Step 9: Graph AFTER Cleaning
+plt.figure()
+cleaned_data.plot(title="After Cleaning")
+plt.show()
+
+# Step 10: Bar Chart Comparison
+plt.figure()
+labels = ['Before Rows', 'After Rows']
+values = [len(data), len(cleaned_data)]
+
+plt.bar(labels, values)
+plt.title("Data Reduction After Cleaning")
+plt.show()
+
+# Step 11: Pie Chart (Missing vs Clean Data)
+missing = data.isnull().sum().sum()
+clean = data.size - missing
+
+plt.figure()
+plt.pie([missing, clean], labels=['Missing Data', 'Valid Data'], autopct='%1.1f%%')
+plt.title("Data Quality Distribution")
+plt.show()
